@@ -1,11 +1,9 @@
 # fnox global config — safe to commit, secrets live in macOS Keychain
 # Bootstrap: after installing fnox, run:
-#   fnox set GITHUB_TOKEN --global
 #   fnox set CONTEXT7_API_KEY --global
 
 [providers]
 keychain = { type = "keychain", service = "fnox" }
 
 [secrets]
-GITHUB_TOKEN= { provider = "keychain", value = "GITHUB_TOKEN" }
 CONTEXT7_API_KEY= { provider = "keychain", value = "CONTEXT7_API_KEY" }

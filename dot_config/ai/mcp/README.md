@@ -34,7 +34,8 @@ The `servers.json` file serves as the single source of truth for MCP servers. A 
    }
    ```
 
-2. Run `chezmoi apply` to sync to all tools
+2. Run `chezmoi apply` to sync to all tools. Servers are merged into Claude Code, so
+   removing one also needs `claude mcp remove <name> --scope user`
 
 3. Restart your AI coding assistant to load the new server
 
@@ -45,21 +46,23 @@ For servers requiring API keys or secrets, use environment variables:
 ```json
 {
   "mcpServers": {
-    "github": {
+    "my-server": {
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "args": ["-y", "some-mcp-server"],
       "env": {
-        "GITHUB_TOKEN": "${GITHUB_TOKEN}"
+        "MY_API_KEY": "${MY_API_KEY}"
       }
     }
   }
 }
 ```
 
-Set the environment variable in your shell profile:
+Store the value in the keychain with fnox, never in a shell profile:
 ```bash
-export GITHUB_TOKEN="your-token-here"
+fnox set MY_API_KEY --global
 ```
+
+For GitHub, use the `gh` CLI; it keeps its own login.
 
 ## Machine-Specific Servers
 
@@ -69,7 +72,6 @@ For servers you only want on specific machines, create `servers.local.json.tmpl`
 
 Popular MCP servers you can add:
 - `@modelcontextprotocol/server-filesystem` - File system access
-- `@modelcontextprotocol/server-github` - GitHub integration
 - `@modelcontextprotocol/server-sequential-thinking` - Enhanced reasoning
 - `@modelcontextprotocol/server-brave-search` - Web search
 - `@modelcontextprotocol/server-sqlite` - Database access
