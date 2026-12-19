@@ -77,6 +77,12 @@ jobs:
           test "$(defaults read com.apple.dock orientation)" = left
           test "$(defaults read NSGlobalDomain KeyRepeat)" = 2
           defaults read com.apple.symbolichotkeys AppleSymbolicHotKeys | grep -A1 ' 64 = ' | grep 'enabled = 0'
+      - name: Claude finds the shared instructions and skills
+        run: |
+          test -s ~/.claude/CLAUDE.md
+          for skill in ~/.agents/skills/*/; do
+            test -s "$HOME/.claude/skills/$(basename "$skill")/SKILL.md"
+          done
       - name: A new shell starts cleanly
         run: |
           # First start downloads the zsh plugins
@@ -90,7 +96,7 @@ jobs:
         run: |
           /opt/homebrew/bin/zsh -lic '
             failed=0
-            for tool in node npm pnpm python go cargo uv java gradle nx trash pi bw gcloud \
+            for tool in node npm pnpm python go cargo uv java gradle nx trash bw gcloud \
               rg fd bat eza fzf atuin zoxide starship delta gh jq yq gitleaks; do
               whence -p $tool >/dev/null || { echo "missing: $tool"; failed=1 }
             done
