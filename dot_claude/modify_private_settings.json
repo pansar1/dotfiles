@@ -45,6 +45,7 @@
   "Bash(docker ps *)"
   "Bash(docker images *)"
   "Bash(docker logs *)"
+  "Bash(defaults read *)"
 -}}
 {{- $deny := list
   "Read(~/.ssh/id_*)"

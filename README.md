@@ -32,21 +32,37 @@ Done in 5-10 minutes! 🚀
 
 ### New Mac Checklist
 
-These steps need a click or a sign-in, so the scripts can't do them.
+The scripts handle the rest; these steps need a click, a password or a sign-in.
 
-Before the bootstrap:
-- [ ] Turn on FileVault and Touch ID in the setup assistant, and pick the Swedish Pro keyboard
+**In the setup assistant**
+- [ ] Language English (US), region Sweden, keyboard Swedish Pro
+- [ ] Turn on FileVault and Touch ID, leave Siri off
+
+**Before the bootstrap**
 - [ ] Sign in to the App Store (needed for Mela)
 
-After it:
+**After the bootstrap**
 - [ ] Log out and in, so the keyboard and trackpad settings take effect
-- [ ] Sign in to Bitwarden, Tailscale, Mullvad and Claude
-- [ ] Create an SSH key (see [Security Defaults](#security-defaults)), run `gh auth login`, then `gh ssh-key add ~/.ssh/id_ed25519.pub`
+- [ ] Run `dotplan` and work through what it lists
+
+**Accounts**
+- [ ] Bitwarden first, since the other logins are in it
+- [ ] Tailscale, Mullvad and Claude
 - [ ] VS Code: sign in and turn on Settings Sync
-- [ ] LuLu: open it and allow its extension under System Settings > General > Login Items & Extensions
+- [ ] SSH: create a key (see [Security Defaults](#security-defaults)), run `gh auth login`, then `gh ssh-key add ~/.ssh/id_ed25519.pub`
+
+**Apps**
 - [ ] Raycast: import the settings export from Bitwarden, or set the hotkey to Cmd-Space and install the extensions `dotplan` lists
-- [ ] Allow Accessibility for Raycast and Mos, and Screen Recording for Shottr
 - [ ] Install the Ecosia browser from ecosia.org (not in Homebrew)
+
+**System Settings**
+- [ ] Desktop & Dock: default web browser Zen
+- [ ] Lock Screen: require the password immediately
+- [ ] General > Login Items: Bitwarden, Raycast, LuLu and Hidden Bar
+- [ ] General > Login Items & Extensions: allow the LuLu and Tailscale extensions
+- [ ] Privacy & Security > Accessibility: Raycast and Mos
+- [ ] Privacy & Security > Screen Recording: Shottr
+- [ ] Menu bar icons, displays and wallpaper
 
 ### Keeping the Mac in Code
 
