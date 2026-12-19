@@ -108,6 +108,7 @@ git push
 │   └── bat/config              # Better cat config
 ├── dot_agents/                 # AI instructions (AGENTS.md) and skills, shared by all tools
 ├── dot_claude/                 # Claude permissions, plus links to dot_agents
+├── dot_copilot/                # Copilot instructions, built from dot_agents
 ├── topics/                     # Topic-based configs (sourced by zshrc)
 │   ├── zsh/                    # ZSH plugins, aliases, functions
 │   └── tools/                  # Tool-specific configs (zoxide)
@@ -168,7 +169,7 @@ diff before.txt after.txt
 
 ## AI Assistants
 
-`dot_agents` is the only place to edit. Copilot reads `~/.agents/skills` itself, and Claude Code follows links from `~/.claude`.
+`dot_agents` is the only place to edit. Claude Code follows links from `~/.claude`. Copilot reads `~/.agents/skills` itself and gets the instructions in `~/.copilot/instructions`, built from the same file.
 
 - **Change the instructions**: edit `dot_agents/AGENTS.md`, then `chezmoi apply`.
 - **Add a skill**: only after you've explained the same thing to an assistant a few times. Put it in `dot_agents/skills/<name>/SKILL.md`, then link it for Claude:
