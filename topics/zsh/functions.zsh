@@ -277,3 +277,13 @@ hist() {
     fc -liD -100 | fzf
   fi
 }
+
+# Install a global npm tool through mise: nig <package>
+nig() {
+  if [[ -z "$1" ]]; then
+    echo "Usage: nig <npm-package>"
+    return 1
+  fi
+  mise use -g "npm:$1" &&
+    echo "To keep it, add \"npm:$1\" to dot_config/mise/config.toml.tmpl in your dotfiles"
+}

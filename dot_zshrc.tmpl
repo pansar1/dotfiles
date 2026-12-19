@@ -20,6 +20,9 @@ eval "$(/usr/local/bin/brew shellenv)"
 # Linux (Homebrew on Linux)
 eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 {{- end }}
+# brew shellenv exports FPATH with a versioned zsh path; keep it out of child
+# processes so long-running apps don't hand new shells a path an upgrade removed
+typeset +x FPATH
 
 # XDG Base Directory specification
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"

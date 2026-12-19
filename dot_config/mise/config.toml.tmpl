@@ -8,8 +8,8 @@ verbose = false
 idiomatic_version_file_enable_tools = ["node"]
 
 [tools]
-# Node.js - use LTS as global default
-node = "24.22.1"
+# Node.js LTS major, matching the projects
+node = "24"
 # pnpm default; projects override it with mise.toml or packageManager
 pnpm = "12"
 # Python 3.12 (current stable)
@@ -18,6 +18,8 @@ python = "3.12"
 go = "latest"
 # Rust latest version
 rust = "latest"
+# Nx launcher; runs the workspace's own version inside a project
+"npm:nx" = "latest"
 # Trash with rm-compatible flags, behind the rm alias
 "npm:trash-cli" = "latest"
 # Pi coding agent

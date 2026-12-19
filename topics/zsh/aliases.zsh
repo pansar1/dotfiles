@@ -134,7 +134,6 @@ alias reload='exec zsh'
 # npm
 alias ni='npm install'
 alias nid='npm install --save-dev'
-alias nig='npm install -g'
 alias nrs='npm run start'
 alias nrd='npm run dev'
 alias nrb='npm run build'
