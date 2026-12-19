@@ -70,6 +70,8 @@ defaults write com.apple.menuextra.clock ShowDayOfWeek -bool false
 # === Privacy and security ===
 defaults write com.apple.AdLib allowApplePersonalizedAdvertising -bool false
 defaults -currentHost write com.apple.controlcenter AirplayReceiverEnabled -bool false
+# AirDrop only accepts files from people in Contacts
+defaults write com.apple.sharingd DiscoverableMode -string "Contacts Only"
 
 FIREWALL=/usr/libexec/ApplicationFirewall/socketfilterfw
 if "$FIREWALL" --getglobalstate | grep -q disabled; then

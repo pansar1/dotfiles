@@ -67,6 +67,7 @@ preferences() {
         fi
         [[ "$have" == "$want" ]] || echo "~ $domain $key: ${have:-not set}, code says $want"
     done < <(sed -nE \
+        -e 's/^defaults write ([^ ]+) ([^ ]+) (-[a-z]+) "([^"]+)"$/user \1 \2 \3 \4/p' \
         -e 's/^defaults write ([^ ]+) ([^ ]+) (-[a-z]+) ([^ ]+)$/user \1 \2 \3 \4/p' \
         -e 's/^defaults -currentHost write ([^ ]+) ([^ ]+) (-[a-z]+) ([^ ]+)$/host \1 \2 \3 \4/p' \
         "$repo/run_onchange_after_configure-macos.sh.tmpl")
