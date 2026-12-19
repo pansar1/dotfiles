@@ -1,0 +1,2 @@
+# Skip versions published in the last week (minutes)
+minimumReleaseAge: 10080

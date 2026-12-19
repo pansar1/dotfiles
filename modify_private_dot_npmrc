@@ -1,0 +1,5 @@
+#!/bin/sh
+# Sets one line in ~/.npmrc and keeps the rest, so registries and tokens stay out of git.
+# Skip versions published in the last week (days).
+grep -v '^min-release-age[ =]' || true
+echo 'min-release-age=7'

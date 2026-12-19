@@ -113,6 +113,12 @@ A pre-commit hook in `.githooks/` runs [gitleaks](https://github.com/gitleaks/gi
 git config core.hooksPath .githooks
 ```
 
+## Security Defaults
+
+- **Release delay**: mise, npm and pnpm skip versions published in the last 7 days, since bad releases are usually pulled by then. For an urgent fix, skip the delay for one command: `npm install --min-release-age=0 <package>`, `pnpm add --config.minimumReleaseAge=0 <package>` or `mise upgrade --minimum-release-age 0s <tool>`.
+- **SSH**: key passphrases are kept in the macOS Keychain. Create a key with a passphrase (`ssh-keygen -t ed25519`), then run `ssh-add --apple-use-keychain ~/.ssh/id_ed25519` once.
+- **sudo**: Touch ID is enabled in `/etc/pam.d/sudo_local`.
+
 ## Customization
 
 ### Machine-Specific Config

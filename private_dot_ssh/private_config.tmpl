@@ -1,0 +1,10 @@
+Include {{ .chezmoi.homeDir }}/.colima/ssh_config
+
+Host github.com
+  IdentityFile ~/.ssh/id_ed25519
+
+# Keep key passphrases in the macOS Keychain
+Host *
+  IgnoreUnknown UseKeychain
+  UseKeychain yes
+  AddKeysToAgent yes

@@ -1,0 +1,15 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+set -e
+
+# macOS keeps sudo_local across system updates, unlike /etc/pam.d/sudo
+SUDO_LOCAL=/etc/pam.d/sudo_local
+
+if grep -qs '^auth.*pam_tid\.so' "$SUDO_LOCAL"; then
+    exit 0
+fi
+
+echo "Enabling Touch ID for sudo (asks for your password once)..."
+echo "auth       sufficient     pam_tid.so" | sudo tee -a "$SUDO_LOCAL" > /dev/null
+echo "✓ Touch ID works for sudo"
+{{- end }}
