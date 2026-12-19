@@ -56,4 +56,4 @@
 -}}
 {{- $settings = setValueAtPath "permissions.allow" $allow $settings -}}
 {{- $settings = setValueAtPath "permissions.deny" $deny $settings -}}
-{{ toPrettyJson $settings }}
+{{ toPrettyJson $settings | trim }}
