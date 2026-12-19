@@ -1,0 +1,5 @@
+#!/bin/bash
+set -e
+
+git -C "{{ .chezmoi.sourceDir }}" config core.hooksPath .githooks
+echo "✓ Dotfiles git hooks enabled"

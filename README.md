@@ -107,6 +107,14 @@ chezmoi diff
 chezmoi apply
 ```
 
+## Secret Scanning
+
+A pre-commit hook in `.githooks/` runs [gitleaks](https://github.com/gitleaks/gitleaks) on staged changes and blocks the commit if it finds a secret. `chezmoi apply` enables it. To enable it by hand:
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## Customization
 
 ### Machine-Specific Config

@@ -1,0 +1,15 @@
+#!/bin/sh
+# Block commits whose staged changes contain secrets.
+# GUI git clients often start without Homebrew on PATH.
+PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:/home/linuxbrew/.linuxbrew/bin"
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+    echo "pre-commit: gitleaks not found. Install it with: brew install gitleaks" >&2
+    exit 1
+fi
+
+if ! gitleaks git --staged --redact --no-banner --verbose .; then
+    echo "pre-commit: commit blocked by gitleaks, see above." >&2
+    echo "For a false positive, add a gitleaks:allow comment to that line." >&2
+    exit 1
+fi
