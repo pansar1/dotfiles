@@ -58,7 +58,7 @@ git push
 ├── dot_zshrc.tmpl              # ZSH config (templated for multi-platform)
 ├── dot_gitconfig               # Git config
 ├── dot_config/                 # XDG config files
-│   ├── mise/config.toml        # Runtime version manager
+│   ├── mise/config.toml.tmpl        # Runtime version manager
 │   ├── starship.toml           # Prompt configuration
 │   ├── kitty/                  # Terminal
 │   ├── fnox/                   # Secret references (values live in the keychain)

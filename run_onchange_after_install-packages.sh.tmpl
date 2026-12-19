@@ -1,7 +1,7 @@
 #!/bin/bash
 # chezmoi reruns this script when its rendered content changes
 # Brewfile: {{ include "Brewfile.tmpl" | sha256sum }}
-# mise: {{ include "dot_config/mise/config.toml" | sha256sum }}
+# mise: {{ include "dot_config/mise/config.toml.tmpl" | sha256sum }}
 set -e
 
 BREWFILE_TMPL="{{ .chezmoi.sourceDir }}/Brewfile.tmpl"

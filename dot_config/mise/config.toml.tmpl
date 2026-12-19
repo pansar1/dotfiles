@@ -18,7 +18,25 @@ python = "3.12"
 go = "latest"
 # Rust latest version
 rust = "latest"
+# Trash with rm-compatible flags, behind the rm alias
+"npm:trash-cli" = "latest"
 # Pi coding agent
 "npm:@earendil-works/pi-coding-agent" = "0.74.0"
 java = "temurin-21"
 gradle = "8"
+{{- if eq .machine_type "work" }}
+# Google Cloud CLI (bundles its own Python)
+gcloud = "latest"
+{{- end }}
+
+# Bitwarden CLI, open-source build. The registry entry still expects the old asset
+# names, so match them here.
+[tools."github:bitwarden/clients"]
+version = "latest"
+version_prefix = "cli-v"
+
+[tools."github:bitwarden/clients".platforms]
+macos-arm64 = { asset_pattern = "bw-oss-macos-arm64-*.zip" }
+macos-x64 = { asset_pattern = "bw-oss-macos-2*.zip" }
+linux-x64 = { asset_pattern = "bw-oss-linux-2*.zip" }
+linux-arm64 = { asset_pattern = "bw-oss-linux-arm64-*.zip" }

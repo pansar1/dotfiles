@@ -187,14 +187,10 @@ fi
 # Cloud & Container Tools
 # ------------------------------
 
-# Google Cloud SDK
-if [[ -f "$HOMEBREW_PREFIX/share/google-cloud-sdk/path.zsh.inc" ]]; then
-  source "$HOMEBREW_PREFIX/share/google-cloud-sdk/path.zsh.inc"
-fi
-
-if [[ -f "$HOMEBREW_PREFIX/share/google-cloud-sdk/completion.zsh.inc" ]]; then
-  source "$HOMEBREW_PREFIX/share/google-cloud-sdk/completion.zsh.inc"
-fi
+# Google Cloud CLI completions (mise puts gcloud itself on PATH)
+_gcloud_completion="$XDG_DATA_HOME/mise/installs/gcloud/latest/completion.zsh.inc"
+[[ -f "$_gcloud_completion" ]] && source "$_gcloud_completion"
+unset _gcloud_completion
 
 # ------------------------------
 # Additional PATH entries
