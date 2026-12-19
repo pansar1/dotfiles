@@ -1,0 +1,96 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # Catches upstream changes: renamed releases, removed formulae
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install chezmoi
+        run: sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
+      - name: Render templates and run shellcheck
+        run: |
+          for machine_type in work personal; do
+            out="$RUNNER_TEMP/$machine_type"
+            mkdir -p "$out"
+            rm -rf ~/.config/chezmoi
+            chezmoi init --source="$PWD" --promptString "Machine type (work/personal)=$machine_type"
+            for script in run_*; do
+              chezmoi --source="$PWD" execute-template < "$script" > "$out/${script%.tmpl}"
+            done
+            shellcheck "$out"/*.sh
+          done
+          shellcheck .githooks/pre-commit
+
+  fresh-install:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      # The setup script only changes the login shell when it isn't zsh already
+      SHELL: /bin/zsh
+      HOMEBREW_NO_ANALYTICS: "1"
+      # Needs an App Store login
+      HOMEBREW_BUNDLE_MAS_SKIP: "1568924476"
+      # Avoids GitHub API rate limits when mise looks up releases
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install chezmoi
+        run: |
+          sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Skip GUI apps
+        run: |
+          casks=$(sed -n 's/^cask "\([^"]*\)".*/\1/p' Brewfile.tmpl | tr '\n' ' ')
+          echo "HOMEBREW_BUNDLE_CASK_SKIP=$casks" >> "$GITHUB_ENV"
+      - name: Set up the dotfiles
+        run: chezmoi init --apply --source="$PWD" --promptString "Machine type (work/personal)=work"
+      - name: Everything in the Brewfile is installed
+        run: chezmoi execute-template < Brewfile.tmpl | brew bundle check --verbose --no-upgrade --file=-
+      - name: Applying again changes nothing
+        run: |
+          changes=$(chezmoi status)
+          echo "$changes"
+          test -z "$changes"
+      - name: A new shell starts cleanly
+        run: |
+          # First start downloads the zsh plugins
+          /opt/homebrew/bin/zsh -lic exit
+          /opt/homebrew/bin/zsh -lic exit 2> errors.txt
+          # zsh prints this one whenever it has no terminal
+          if grep -v "can't change option: zle" errors.txt; then
+            exit 1
+          fi
+      - name: Tools and shell features work
+        run: |
+          /opt/homebrew/bin/zsh -lic '
+            failed=0
+            for tool in node npm pnpm python go cargo uv java gradle nx trash pi bw gcloud \
+              rg fd bat eza fzf atuin zoxide starship delta gh jq yq gitleaks; do
+              whence -p $tool >/dev/null || { echo "missing: $tool"; failed=1 }
+            done
+            [[ -z "$(mise ls --missing 2>/dev/null)" ]] || { mise ls --missing; failed=1 }
+            [[ "$(bindkey "^R")" == *atuin* ]] || { echo "Ctrl-R is not atuin"; failed=1 }
+            whence -w compdef gmain yoink mkcd || failed=1
+            exit $failed
+          '
