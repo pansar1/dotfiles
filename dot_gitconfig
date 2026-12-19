@@ -49,7 +49,7 @@
 
 [core]
 
-	excludesfile = /Users/adamoldin/.gitignore
+	excludesfile = ~/.gitignore
 	# Use delta for better diffs
 	pager = delta
 
@@ -66,8 +66,8 @@
 	navigate = true
 	# Dark mode theme
 	dark = true
-	# Syntax highlighting theme (Dracula is closest bundled theme to Catppuccin)
-	syntax-theme = Dracula
+	# Syntax highlighting theme
+	syntax-theme = Catppuccin Mocha
 	# Side-by-side view for large diffs
 	side-by-side = false
 	# Show file paths

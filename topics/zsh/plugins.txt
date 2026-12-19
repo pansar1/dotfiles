@@ -32,9 +32,6 @@ zsh-users/zsh-history-substring-search
 # Oh-My-Zsh Plugins
 # ------------------------------
 
-# Git aliases and completions
-ohmyzsh/ohmyzsh path:plugins/git
-
 # Docker completions
 ohmyzsh/ohmyzsh path:plugins/docker
 

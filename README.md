@@ -60,16 +60,20 @@ git push
 ├── dot_config/                 # XDG config files
 │   ├── mise/config.toml        # Runtime version manager
 │   ├── starship.toml           # Prompt configuration
+│   ├── kitty/                  # Terminal
+│   ├── fnox/                   # Secret references (values live in the keychain)
+│   ├── ai/                     # Shared AI instructions, agents, skills, MCP servers
 │   └── bat/config              # Better cat config
+├── dot_agents/skills/          # Third-party agent skills
+├── dot_pi/                     # Pi coding agent config
 ├── topics/                     # Topic-based configs (sourced by zshrc)
 │   ├── zsh/                    # ZSH plugins, aliases, functions
-│   ├── git/                    # Git helpers
-│   ├── mise/                   # Mise configuration
+│   ├── mise/                   # Mise aliases and helpers
+│   ├── rust/                   # Rust helpers
 │   └── tools/                  # Tool-specific configs (zoxide, atuin, etc)
 ├── run_once_before_*.sh        # Run once before applying files
 ├── run_onchange_after_*.sh     # Run when file changes
-└── Brewfile                    # Homebrew packages
-
+└── Brewfile.tmpl               # Homebrew packages
 ```
 
 ## Tools Included
@@ -142,12 +146,9 @@ chezmoi add --template ~/.config/some-tool/config
 Configuration is organized by topic for modularity:
 
 - **zsh/** - Shell configuration, aliases, functions, plugins
-- **git/** - Git configuration and aliases
-- **mise/** - Runtime version manager setup
+- **mise/** - Runtime version manager aliases
+- **rust/** - Rust version helper
 - **tools/** - Individual tool configurations (zoxide, atuin, etc.)
-- **starship/** - Prompt configuration
-- **cloud/** - Cloud CLI tools
-- **macos/** - macOS-specific settings
 
 ## License
 
