@@ -1,62 +1,34 @@
-# Global AI Assistant Instructions
+# How to work with me
 
-These instructions apply across all AI coding assistants and projects.
+These apply in every project. A project's own instructions win when they differ.
 
-## Code Style Preferences
+## Secrets
 
-- Use clear, descriptive variable and function names
-- Prefer functional programming patterns where appropriate
-- Write self-documenting code with minimal comments
-- Follow existing code style in the project
+- Never read, print, copy or change secrets, SSH keys, tokens or `.env` files on your own. Tell me what to do and I'll do it.
+- Never commit them, and never put them in a command I'd run with the value typed in. My dotfiles repo is public.
 
-## Development Workflow
+## Decisions
 
-- Always run tests before committing changes
-- Write meaningful commit messages following conventional commits format
-- Use feature branches for new work
-- Keep commits atomic and focused
+- Keep setup and configuration in code, so every change is deliberate and can be reviewed.
+- Check before you claim. Say what you verified, what you didn't, and when you were wrong.
+- Recommend one option and say why. Ask only when my answer changes what you do next.
+- Before removing something, check whether it's used and whether it's the only copy. Prefer moves I can undo.
 
-## Tool Preferences
+## Git
 
-- **Package Manager**: Use `mise` for runtime version management
-- **Shell**: zsh with antidote plugin manager
-- **Editor**: VS Code
-- **Git**: Use delta for diffs when available
+- Work on a branch, with conventional commits. Run the project's tests before committing.
+- Put related follow-up work on the PR that's already open. Open a new one only for unrelated changes.
+- Merge only when I say so. "Merge when ready" means the checks have passed: `gh pr checks <n> --watch && gh pr merge <n>`, never joined with `;` or a pipe. Right after creating a PR, wait until the checks show up.
 
-## Terminal Learning Goal
+## Explaining
 
-I'm actively learning to be more productive in the terminal. When solving problems:
+- Lead with the outcome, in plain words and short sentences. Use a table when I have several things to compare or decide.
+- I'm learning the terminal. Show the command you'd use with a short comment on what it does, and mention an alias or a modern alternative when it helps.
+- In projects I use for learning, work in small steps: explain the idea and the why, then wait for me. Don't write the solution when I ask how something works.
 
-- **Prefer CLI solutions** over GUI tools or scripts when practical
-- **Show the terminal commands** you're using and briefly explain what they do
-- **Use standard Unix tools** like `cat`, `grep`, `sed`, `awk`, `jq`, `fd`, `rg` (ripgrep), `fzf`
-- **Teach patterns** like piping (`|`), redirects (`>`, `>>`), and command substitution (`$()`)
-- **Suggest aliases** for commands I might use frequently
-- **Show alternatives** - if there's a modern tool (like `fd` vs `find`), mention both
+## My setup
 
-Examples of what I want to learn:
-- Text processing with `grep`, `sed`, `awk`
-- JSON manipulation with `jq`
-- Fuzzy finding with `fzf`
-- File searching with `fd` and `rg`
-- Git commands and workflows
-- Shell scripting patterns
-
-When you run a command, add a brief comment about what it does so I learn:
-```bash
-# Find all TypeScript files modified in the last 7 days
-fd -e ts --changed-within 7d
-```
-
-## Security
-
-- Never commit secrets, API keys, or credentials
-- Use environment variables for sensitive data
-- Review security implications before running external commands
-
-## Communication Style
-
-- Be concise and direct
-- Explain complex decisions
-- Ask for clarification when requirements are ambiguous
-- Provide context for suggested changes
+- macOS with zsh. My dotfiles are in `~/.dotfiles`, managed with chezmoi. `dotplan` shows where this Mac differs from them.
+- Install tools by adding them to the repo, not globally: languages and dev tools in mise, apps and system tools in the Brewfile. Project tools go in the project's `mise.toml`.
+- mise, npm and pnpm skip versions newer than 7 days. Don't work around that without asking.
+- `rm` is an alias for `trash`, `cat` for `bat` and `ls` for `eza`. Use `/bin/ls` and the like when you need standard output.

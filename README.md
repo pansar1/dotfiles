@@ -171,8 +171,9 @@ diff before.txt after.txt
 `dot_agents` is the only place to edit. Copilot reads `~/.agents/skills` itself, and Claude Code follows links from `~/.claude`.
 
 - **Change the instructions**: edit `dot_agents/AGENTS.md`, then `chezmoi apply`.
-- **Add a skill**: put it in `dot_agents/skills/<name>/SKILL.md`, then link it for Claude:
+- **Add a skill**: only after you've explained the same thing to an assistant a few times. Put it in `dot_agents/skills/<name>/SKILL.md`, then link it for Claude:
   ```bash
+  mkdir -p dot_claude/skills
   echo "../../.agents/skills/<name>" > dot_claude/skills/symlink_<name>
   ```
 - **Remove a skill**: delete both, run `chezmoi apply`, then delete what `dotplan` lists as extra. chezmoi doesn't delete files on its own.
