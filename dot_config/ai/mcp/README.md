@@ -57,9 +57,13 @@ For servers requiring API keys or secrets, use environment variables:
 }
 ```
 
-Store the value in the keychain with fnox, never in a shell profile:
+Store the value in the macOS Keychain, never in a shell profile:
 ```bash
-fnox set MY_API_KEY --global
+# Prompts for the value, so it stays out of your shell history
+security add-generic-password -a "$USER" -s MY_API_KEY -w
+
+# Load it only in the shell that needs it
+export MY_API_KEY="$(security find-generic-password -s MY_API_KEY -w)"
 ```
 
 For GitHub, use the `gh` CLI; it keeps its own login.

@@ -61,7 +61,7 @@ git push
 │   ├── mise/config.toml.tmpl        # Runtime version manager
 │   ├── starship.toml           # Prompt configuration
 │   ├── kitty/                  # Terminal
-│   ├── fnox/                   # Secret references (values live in the keychain)
+│   ├── atuin/config.toml       # Shell history, with filters for credentials
 │   ├── ai/                     # Shared AI instructions, agents, skills, MCP servers
 │   └── bat/config              # Better cat config
 ├── dot_agents/skills/          # Third-party agent skills

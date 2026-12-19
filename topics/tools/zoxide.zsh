@@ -55,7 +55,7 @@ zoxide-clear() {
   echo -n "Are you sure? (yes/no): "
   read answer
   if [[ "$answer" == "yes" ]]; then
-    rm -f "${_ZO_DATA_DIR}/db.zo"
+    rm -f "${_ZO_DATA_DIR}"/db.{txt,zo}
     echo "✓ Zoxide database cleared"
   else
     echo "Cancelled"

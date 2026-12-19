@@ -140,12 +140,6 @@ export BASH_MAX_OUTPUT_LENGTH=15000
 # Modern Tool Integrations
 # ------------------------------
 
-# fnox - secret manager (loads secrets from ~/.config/fnox/config.toml + project fnox.toml)
-# Bootstrap on new machine: fnox set CONTEXT7_API_KEY --global
-if command -v fnox >/dev/null 2>&1; then
-  eval "$(fnox activate zsh)"
-fi
-
 # Zoxide - smart cd replacement
 if command -v zoxide >/dev/null 2>&1; then
   eval "$(zoxide init zsh)"
