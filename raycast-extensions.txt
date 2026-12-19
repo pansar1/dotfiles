@@ -11,6 +11,5 @@ nhojb/brew
 priithaamer/docker
 rolandleth/kill-process
 tailscale/tailscale
-thomas/color-picker
 tonka3000/homeassistant
 tonka3000/speedtest
