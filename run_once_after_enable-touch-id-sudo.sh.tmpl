@@ -1,6 +1,6 @@
-{{- if eq .chezmoi.os "darwin" -}}
 #!/bin/bash
 set -e
+{{- if eq .chezmoi.os "darwin" }}
 
 # macOS keeps sudo_local across system updates, unlike /etc/pam.d/sudo
 SUDO_LOCAL=/etc/pam.d/sudo_local
