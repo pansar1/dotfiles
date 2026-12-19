@@ -15,7 +15,7 @@ Modern dotfiles managed with [chezmoi](https://www.chezmoi.io/).
 ### Bootstrap (New Machine)
 
 ```bash
-sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply pansar1
+sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --source="$HOME/.dotfiles" pansar1
 ```
 
 This single command will:
