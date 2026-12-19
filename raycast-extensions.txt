@@ -1,6 +1,7 @@
 # Raycast extensions, as author/name from the store URL (raycast.com/author/name).
 # Raycast can't install these from a script; dotplan lists what is missing or extra.
 0x46616c6b/mullvad
+asubbotin/pomodoro
 destiner/iconify
 dziad/appcleaner
 ike-gg/clean-keyboard
@@ -10,7 +11,6 @@ nhojb/brew
 priithaamer/docker
 rolandleth/kill-process
 tailscale/tailscale
-ThatNerd/timers
 thomas/color-picker
 tonka3000/homeassistant
 tonka3000/speedtest
