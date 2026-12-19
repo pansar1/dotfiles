@@ -75,3 +75,6 @@ alias reload='exec zsh'
 # Edit the shell config
 alias aliases='code $DOTFILES_DIR/topics/zsh/aliases.zsh'
 alias zshrc='code $DOTFILES_DIR/dot_zshrc.tmpl'
+
+# Show where this Mac differs from the dotfiles, like terraform plan
+alias dotplan="$HOME/.dotfiles/scripts/plan"

@@ -38,7 +38,7 @@ jobs:
             done
             shellcheck "$out"/*.sh
           done
-          shellcheck .githooks/pre-commit modify_private_dot_npmrc
+          shellcheck .githooks/pre-commit modify_private_dot_npmrc scripts/plan
 
   fresh-install:
     runs-on: macos-latest

@@ -1,0 +1,59 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* Owns the allow and deny rules and keeps everything else in the file. Rules added by
+       "always allow" show up in chezmoi diff: add them here, or drop them with chezmoi apply. */ -}}
+{{- $settings := dict -}}
+{{- if .chezmoi.stdin }}{{ $settings = fromJson .chezmoi.stdin }}{{ end -}}
+{{- $allow := list
+  "WebSearch"
+  "WebFetch(domain:docs.github.com)"
+  "WebFetch(domain:tailscale.com)"
+  "WebFetch(domain:openwrt.org)"
+  "WebFetch(domain:www.home-assistant.io)"
+  "WebFetch(domain:www.zigbee2mqtt.io)"
+  "WebFetch(domain:mise.jdx.dev)"
+  "WebFetch(domain:docs.brew.sh)"
+  "WebFetch(domain:www.chezmoi.io)"
+  "Read(~/Documents/kod/**)"
+  "Read(~/.dotfiles/**)"
+  "Bash(git fetch)"
+  "Bash(git fetch origin)"
+  "Bash(git add *)"
+  "Bash(git commit *)"
+  "Bash(git switch *)"
+  "Bash(gh pr view *)"
+  "Bash(gh pr list *)"
+  "Bash(gh pr checks *)"
+  "Bash(gh pr diff *)"
+  "Bash(gh run view *)"
+  "Bash(gh run list *)"
+  "Bash(gh run watch *)"
+  "Bash(gh issue view *)"
+  "Bash(gh issue list *)"
+  "Bash(gh release view *)"
+  "Bash(gh release list *)"
+  "Bash(brew info *)"
+  "Bash(brew list *)"
+  "Bash(brew outdated *)"
+  "Bash(mise ls *)"
+  "Bash(mise outdated *)"
+  "Bash(mise latest *)"
+  "Bash(npm view *)"
+  "Bash(chezmoi status *)"
+  "Bash(chezmoi diff *)"
+  "Bash(tailscale status *)"
+  "Bash(colima status *)"
+  "Bash(docker ps *)"
+  "Bash(docker images *)"
+  "Bash(docker logs *)"
+-}}
+{{- $deny := list
+  "Read(~/.ssh/id_*)"
+  "Read(~/.config/sops/age/**)"
+  "Read(~/Documents/kod/**/.env)"
+  "Read(~/Documents/kod/**/.env.local)"
+  "Bash(security find-generic-password *)"
+  "Bash(bw get *)"
+-}}
+{{- $settings = setValueAtPath "permissions.allow" $allow $settings -}}
+{{- $settings = setValueAtPath "permissions.deny" $deny $settings -}}
+{{ toPrettyJson $settings }}

@@ -48,6 +48,14 @@ After it:
 - [ ] Allow Accessibility for Raycast and Mos, and Screen Recording for Shottr
 - [ ] Install the Ecosia browser from ecosia.org (not in Homebrew)
 
+### Keeping the Mac in Code
+
+Like Terraform: the repo is the desired state, and every difference is a decision.
+
+1. `dotplan` lists what differs: files, packages, apps, macOS preferences and startup items. It changes nothing.
+2. For each item, either add it to the repo or remove it from the Mac.
+3. `chezmoi apply` brings the Mac in line with the repo. It installs what's missing but never uninstalls.
+
 ### Daily Usage
 
 ```bash
