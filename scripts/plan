@@ -70,6 +70,13 @@ preferences() {
         -e 's/^defaults write ([^ ]+) ([^ ]+) (-[a-z]+) ([^ ]+)$/user \1 \2 \3 \4/p' \
         -e 's/^defaults -currentHost write ([^ ]+) ([^ ]+) (-[a-z]+) ([^ ]+)$/host \1 \2 \3 \4/p' \
         "$repo/run_onchange_after_configure-macos.sh.tmpl")
+
+    local id
+    while read -r id; do
+        have=$(defaults export com.apple.symbolichotkeys - |
+            plutil -extract "AppleSymbolicHotKeys.$id.enabled" raw - 2>/dev/null)
+        [[ "$have" == false ]] || echo "~ keyboard shortcut $id: on, code says off"
+    done < <(sed -nE 's/^disable_shortcut ([0-9]+) .*/\1/p' "$repo/run_onchange_after_configure-macos.sh.tmpl")
 }
 
 raycast_extensions() {

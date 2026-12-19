@@ -59,6 +59,14 @@ defaults write com.apple.dock minimize-to-application -bool true
 defaults write com.apple.dock wvous-br-corner -int 1
 defaults write com.apple.dock wvous-br-modifier -int 0
 
+# === Windows and menu bar ===
+# No window tiling when dragging to a screen edge or holding Option
+defaults write com.apple.WindowManager EnableTilingByEdgeDrag -bool false
+defaults write com.apple.WindowManager EnableTopTilingByEdgeDrag -bool false
+defaults write com.apple.WindowManager EnableTilingOptionAccelerator -bool false
+# Clock without the weekday
+defaults write com.apple.menuextra.clock ShowDayOfWeek -bool false
+
 # === Privacy and security ===
 defaults write com.apple.AdLib allowApplePersonalizedAdvertising -bool false
 defaults -currentHost write com.apple.controlcenter AirplayReceiverEnabled -bool false
