@@ -68,9 +68,7 @@ git push
 ├── dot_pi/                     # Pi coding agent config
 ├── topics/                     # Topic-based configs (sourced by zshrc)
 │   ├── zsh/                    # ZSH plugins, aliases, functions
-│   ├── mise/                   # Mise aliases and helpers
-│   ├── rust/                   # Rust helpers
-│   └── tools/                  # Tool-specific configs (zoxide, atuin, etc)
+│   └── tools/                  # Tool-specific configs (zoxide)
 ├── run_once_before_*.sh        # Run once before applying files
 ├── run_onchange_after_*.sh     # Run when file changes
 └── Brewfile.tmpl               # Homebrew packages
