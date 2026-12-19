@@ -54,6 +54,12 @@
   "Bash(security find-generic-password *)"
   "Bash(bw get *)"
 -}}
+{{- $permissions := get $settings "permissions" | default dict -}}
+{{- if and (eq (toJson $allow) (toJson (get $permissions "allow"))) (eq (toJson $deny) (toJson (get $permissions "deny"))) -}}
+{{- /* Rules match, so leave the file alone: Claude orders the keys differently */ -}}
+{{ .chezmoi.stdin -}}
+{{- else -}}
 {{- $settings = setValueAtPath "permissions.allow" $allow $settings -}}
 {{- $settings = setValueAtPath "permissions.deny" $deny $settings -}}
 {{ toPrettyJson $settings | trim }}
+{{ end -}}
