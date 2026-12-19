@@ -96,6 +96,8 @@ cask "bitwarden"
 cask "hiddenbar"
 # Smooths scrolling and set mouse scroll directions independently
 cask "mos"
+# Firewall for outgoing connections; macOS only filters incoming ones
+cask "lulu"
 # VPN client
 cask "mullvad-vpn"
 # Silences notifications while screen sharing
@@ -138,10 +140,6 @@ cask "slack"
 # PERSONAL-ONLY PACKAGES
 # ============================================================================
 {{ if eq .machine_type "personal" }}
-# Security
-cask "lulu"
-cask "malwarebytes"
-cask "nordvpn"
 # Emulators
 cask "desmume"
 {{ end }}
