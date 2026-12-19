@@ -91,6 +91,7 @@ raycast_extensions() {
 ai() {
     local path name claude=$HOME/.claude shared=$HOME/.agents/skills
     for path in "$shared"/*/; do
+        [[ -d "$path" ]] || continue
         name=$(basename "$path")
         [[ -d "$repo/dot_agents/skills/$name" ]] || echo "- skill $name (~/.agents/skills)"
         [[ -e "$claude/skills/$name" ]] || echo "+ skill $name: Claude has no link to it"
