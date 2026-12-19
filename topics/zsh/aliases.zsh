@@ -139,15 +139,6 @@ alias nrd='npm run dev'
 alias nrb='npm run build'
 alias nrt='npm run test'
 
-# yarn
-alias yi='yarn install'
-alias ya='yarn add'
-alias yad='yarn add --dev'
-alias ys='yarn start'
-alias yd='yarn dev'
-alias yb='yarn build'
-alias yt='yarn test'
-
 # Docker
 alias dc='docker compose'
 alias dcu='docker compose up'
