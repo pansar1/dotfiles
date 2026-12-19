@@ -108,6 +108,9 @@ ai() {
     done < <(find "$claude/skills" -mindepth 1 -maxdepth 1 -not -name '.*' 2>/dev/null)
     find "$claude/agents" -name '*.md' 2>/dev/null | sed -E 's|.*/(.*)\.md|- agent \1 (~/.claude/agents)|'
     jq -r '.mcpServers // {} | keys[] | "- MCP server \(.) (~/.claude.json)"' "$HOME/.claude.json" 2>/dev/null
+    # Loaded in every project below the home folder
+    jq -r '.mcpServers // {} | keys[] | "- MCP server \(.) (~/.mcp.json)"' "$HOME/.mcp.json" 2>/dev/null
+    jq -r '.servers // {} | keys[] | "- MCP server \(.) (VS Code)"' "$HOME/Library/Application Support/Code/User/mcp.json" 2>/dev/null
     jq -r '.enabledPlugins // {} | to_entries[] | select(.value) | "- plugin \(.key)"' "$claude/settings.json" 2>/dev/null
 }
 
@@ -128,3 +131,6 @@ if [[ "$(uname)" == Darwin ]]; then
     ai | section "AI skills, agents, MCP servers and plugins"
     startup_items | section "Startup items"
 fi
+
+# Differences are information, not a failure
+exit 0
