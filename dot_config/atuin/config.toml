@@ -1,0 +1,14 @@
+# Only settings that differ from or pin the defaults; see `atuin default-config`
+enter_accept = true
+
+# Never record commands with a literal credential. "$TOKEN" style is still saved.
+# topics/zsh/history.zsh does the same for zsh's own history file.
+history_filter = [
+  '''(?i)authorization:\s*(bearer|token|basic)\s+[a-z0-9]''',
+  '''(?i)authorization:\s*pveapitoken=[a-z0-9]''',
+  '''(?i)(x-api-key|x-auth-token|private-token):\s*[a-z0-9]''',
+  '''(?i)private_?key=["']?[a-z0-9+/]{43}=''',
+]
+
+[sync]
+records = true
