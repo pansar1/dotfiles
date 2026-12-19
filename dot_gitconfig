@@ -49,7 +49,6 @@
 
 [core]
 
-	excludesfile = ~/.gitignore
 	# Use delta for better diffs
 	pager = delta
 

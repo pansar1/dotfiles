@@ -1,0 +1,89 @@
+#!/bin/bash
+# Shows where this Mac differs from the dotfiles, like terraform plan. Changes nothing.
+# "+" is in code but not on this Mac, "-" is on this Mac but not in code, "~" differs.
+set -uo pipefail
+
+repo=$(cd "$(dirname "$0")/.." && pwd)
+work=$(mktemp -d)
+trap '/bin/rm -rf "$work"' EXIT
+export HOMEBREW_NO_AUTO_UPDATE=1
+
+# Apps deliberately left out of the Brewfile
+known_apps=(
+    "Ecosia Browser.app" # not in Homebrew
+    # Installed by casks that run their own installer
+    "Battle.net.app" "Microsoft Teams.app" "Mullvad VPN.app" "Tailscale.app"
+    "Safari.app" "iMovie.app" "Keynote.app" "Numbers.app" "Pages.app" # from Apple
+)
+
+section() {
+    local title=$1 output
+    output=$(cat)
+    if [[ -n "$output" ]]; then
+        printf '\n%s\n%s\n' "$title" "$output"
+    else
+        printf '✓ %s\n' "$title"
+    fi
+}
+
+files() {
+    chezmoi status --exclude=scripts | sed -E 's/^.. /~ /'
+    chezmoi status --include=scripts | sed -E 's/^.. /~ will run: /'
+}
+
+packages() {
+    brew bundle check --verbose --no-upgrade --file="$work/Brewfile" 2>&1 | sed -n 's/^→ /+ /p'
+    # Lists extras only; removing them needs --force
+    brew bundle cleanup --file="$work/Brewfile" 2>/dev/null |
+        grep -vE '^(Run|Would) |iMovie|Keynote|Numbers|Pages|^$' | sed 's/^/- /'
+}
+
+apps() {
+    local cask_apps app name
+    # shellcheck disable=SC2046
+    cask_apps=$(brew info --cask --json=v2 $(brew list --cask) 2>/dev/null |
+        jq -r '.casks[].artifacts[] | .app? // empty | .[] | strings')
+    for app in /Applications/*.app; do
+        name=$(basename "$app")
+        grep -qxF "$name" <<< "$cask_apps" && continue
+        printf '%s\n' "${known_apps[@]}" | grep -qxF "$name" && continue
+        grep -q '^mas "'"${name%.app}"'"' "$work/Brewfile" && continue
+        echo "- $name"
+    done
+}
+
+runtimes() {
+    (cd "$HOME" && mise ls --missing --no-header 2>/dev/null) | sed 's/^/+ /'
+}
+
+preferences() {
+    local host domain key type want have
+    while read -r host domain key type want; do
+        [[ "$type" == -bool ]] && { [[ "$want" == true ]] && want=1 || want=0; }
+        if [[ "$host" == host ]]; then
+            have=$(defaults -currentHost read "$domain" "$key" 2>/dev/null)
+        else
+            have=$(defaults read "$domain" "$key" 2>/dev/null)
+        fi
+        [[ "$have" == "$want" ]] || echo "~ $domain $key: ${have:-not set}, code says $want"
+    done < <(sed -nE \
+        -e 's/^defaults write ([^ ]+) ([^ ]+) (-[a-z]+) ([^ ]+)$/user \1 \2 \3 \4/p' \
+        -e 's/^defaults -currentHost write ([^ ]+) ([^ ]+) (-[a-z]+) ([^ ]+)$/host \1 \2 \3 \4/p' \
+        "$repo/run_onchange_after_configure-macos.sh.tmpl")
+}
+
+startup_items() {
+    find "$HOME/Library/LaunchAgents" /Library/LaunchAgents /Library/LaunchDaemons -name '*.plist' 2>/dev/null |
+        grep -vE '/(sh\.brew\.colima|net\.mullvad\.daemon)\.plist$' | sed 's/^/- /'
+}
+
+chezmoi execute-template < "$repo/Brewfile.tmpl" > "$work/Brewfile"
+
+files | section "Dotfiles (chezmoi diff)"
+packages | section "Homebrew packages (Brewfile.tmpl)"
+runtimes | section "mise tools (mise/config.toml)"
+if [[ "$(uname)" == Darwin ]]; then
+    apps | section "Apps"
+    preferences | section "macOS preferences (configure-macos.sh)"
+    startup_items | section "Startup items"
+fi
