@@ -1,0 +1,77 @@
+#!/bin/bash
+# Reruns when this file changes, and then overrides changes made in System Settings.
+set -e
+{{- if eq .chezmoi.os "darwin" }}
+
+echo "Configuring macOS..."
+
+# === Appearance ===
+defaults write NSGlobalDomain AppleInterfaceStyle -string Dark
+# Sidebar icons: 1 small, 2 medium, 3 large
+defaults write NSGlobalDomain NSTableViewDefaultSizeMode -int 2
+
+# === Keyboard ===
+# Steps of 15 ms; these are the fastest values System Settings offers
+defaults write NSGlobalDomain KeyRepeat -int 2
+defaults write NSGlobalDomain InitialKeyRepeat -int 15
+# Holding a key repeats it instead of showing the accent menu
+defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
+
+disable_shortcut() {
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$1" \
+        "<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>$2</integer><integer>$3</integer><integer>$4</integer></array><key>type</key><string>standard</string></dict></dict>"
+}
+# Cmd-Space and Cmd-Option-Space (Spotlight), free for Raycast
+disable_shortcut 64 32 49 1048576
+disable_shortcut 65 32 49 1572864
+# Ctrl-Left and Ctrl-Right (switch desktop)
+disable_shortcut 79 65535 123 8650752
+disable_shortcut 81 65535 124 8650752
+
+# === Mouse and trackpad ===
+defaults write NSGlobalDomain com.apple.mouse.scaling -float 0.6875
+# Tap to click
+defaults write com.apple.AppleMultitouchTrackpad Clicking -bool true
+defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool true
+defaults -currentHost write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
+
+# === Finder ===
+defaults write NSGlobalDomain AppleShowAllExtensions -bool true
+defaults write com.apple.finder ShowPathbar -bool true
+defaults write com.apple.finder _FXSortFoldersFirst -bool true
+# List view
+defaults write com.apple.finder FXPreferredViewStyle -string Nlsv
+# New windows open Recents
+defaults write com.apple.finder NewWindowTarget -string PfAF
+defaults write com.apple.finder ShowExternalHardDrivesOnDesktop -bool true
+defaults write com.apple.finder ShowRemovableMediaOnDesktop -bool true
+defaults write com.apple.finder ShowHardDrivesOnDesktop -bool false
+# No .DS_Store files on network drives
+defaults write com.apple.desktopservices DSDontWriteNetworkStores -bool true
+
+# === Dock ===
+defaults write com.apple.dock orientation -string left
+defaults write com.apple.dock autohide -bool true
+defaults write com.apple.dock tilesize -int 43
+defaults write com.apple.dock show-recents -bool false
+defaults write com.apple.dock minimize-to-application -bool true
+# Bottom right hot corner does nothing (Quick Note by default)
+defaults write com.apple.dock wvous-br-corner -int 1
+defaults write com.apple.dock wvous-br-modifier -int 0
+
+# === Privacy and security ===
+defaults write com.apple.AdLib allowApplePersonalizedAdvertising -bool false
+defaults -currentHost write com.apple.controlcenter AirplayReceiverEnabled -bool false
+
+FIREWALL=/usr/libexec/ApplicationFirewall/socketfilterfw
+if "$FIREWALL" --getglobalstate | grep -q disabled; then
+    echo "Turning on the firewall (asks for your password)..."
+    sudo "$FIREWALL" --setglobalstate on
+fi
+
+# Load the new settings; some apps need a restart to notice them
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true
+killall Dock Finder 2> /dev/null || true
+
+echo "✓ macOS configured; log out and in for the keyboard and trackpad settings"
+{{- end }}

@@ -1,0 +1,26 @@
+#!/bin/bash
+# Fills the Dock on a new Mac. Runs once, so later changes to the Dock stay.
+set -e
+{{- if eq .chezmoi.os "darwin" }}
+
+# Already set up by hand
+if defaults read com.apple.dock persistent-apps 2> /dev/null | grep -q 'Zen\.app'; then
+    exit 0
+fi
+
+tiles=()
+for app in "Zen" "Ecosia Browser" "Slack" "Visual Studio Code" "Discord"; do
+    path="/Applications/$app.app"
+    [[ -d "$path" ]] || continue
+    tiles+=("<dict><key>tile-data</key><dict><key>file-data</key><dict><key>_CFURLString</key><string>$path</string><key>_CFURLStringType</key><integer>0</integer></dict></dict><key>tile-type</key><string>file-tile</string></dict>")
+done
+
+# Nothing installed, so keep the default Dock
+if [[ ${#tiles[@]} -eq 0 ]]; then
+    exit 0
+fi
+
+defaults write com.apple.dock persistent-apps -array "${tiles[@]}"
+killall Dock 2> /dev/null || true
+echo "✓ Dock apps set"
+{{- end }}
