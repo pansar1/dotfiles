@@ -74,6 +74,9 @@ fi
 # Completion System
 # ------------------------------
 
+# Completions installed by standalone CLIs (sentry, copilot); must precede compinit
+fpath=("${ZSH_DATA_DIR}/site-functions" $fpath)
+
 # Initialize completion system (must be before plugins that use compdef)
 autoload -Uz compinit
 compinit -d "${ZSH_CACHE_DIR}/.zcompdump"
@@ -221,6 +224,11 @@ if [[ -d "$HOME/.bun" ]]; then
 
   # Bun completions
   [[ -s "$HOME/.bun/_bun" ]] && source "$HOME/.bun/_bun"
+fi
+
+# Sentry CLI
+if [[ -d "$HOME/.sentry/bin" ]]; then
+  export PATH="$HOME/.sentry/bin:$PATH"
 fi
 
 # Rancher Desktop

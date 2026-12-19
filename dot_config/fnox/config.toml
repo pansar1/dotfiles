@@ -7,5 +7,5 @@
 keychain = { type = "keychain", service = "fnox" }
 
 [secrets]
-GITHUB_TOKEN = { provider = "keychain" }
-CONTEXT7_API_KEY = { provider = "keychain" }
+GITHUB_TOKEN= { provider = "keychain", value = "GITHUB_TOKEN" }
+CONTEXT7_API_KEY= { provider = "keychain", value = "CONTEXT7_API_KEY" }
