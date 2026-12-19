@@ -1,8 +1,16 @@
+# Homebrew owns apps, system services and tools the shell needs at startup.
+# Versioned development tools belong in dot_config/mise/config.toml or a project's
+# mise.toml. VS Code extensions are handled by Settings Sync.
+
 # === Core CLI Tools ===
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
 # Secret manager (replaces bitwarden-cli for dotfile secrets)
 brew "fnox"
+# Bitwarden password manager CLI
+brew "bitwarden-cli"
+# Modern bash (macOS ships 3.2)
+brew "bash"
 # Get a file from an HTTP, HTTPS or FTP server
 brew "curl"
 # Modern, maintained replacement for ls
@@ -17,28 +25,26 @@ brew "gh"
 brew "git"
 # Syntax-highlighting pager for git, diff, and grep output
 brew "git-delta"
-# User-friendly cURL replacement (command-line HTTP client)
-brew "httpie"
+# Scan git repositories for secrets
+brew "gitleaks"
 # Lightweight and flexible command-line JSON processor
 brew "jq"
+# PostgreSQL client tools (psql)
+brew "libpq"
 # Mac App Store command-line interface
 brew "mas"
+# Clean up and optimise macOS from the terminal
+brew "mole"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
 # Cross-shell prompt for astronauts
 brew "starship"
-# Display directories as trees (with optional color/HTML output)
-brew "tree"
-# Internet file retriever
-brew "wget"
 # Process YAML, JSON, XML, CSV and properties documents from the CLI
 brew "yq"
 # UNIX shell (command interpreter)
 brew "zsh"
 # Terminal multiplexer
 brew "tmux"
-# neovim
-brew "neovim"
 
 # === Shell Enhancements ===
 # Modern ZSH plugin manager
@@ -55,22 +61,16 @@ brew "zoxide"
 brew "colima"
 # Pack, ship and run any application as a lightweight container
 brew "docker"
+# Docker CLI plugin for BuildKit builds
+brew "docker-buildx"
 # Isolated development environments using Docker
 brew "docker-compose"
-# Kubernetes command-line interface
-brew "kubernetes-cli"
-# Tool that can switch between kubectl contexts easily and create aliases
-brew "kubectx"
 
 # === Version Management ===
 # Manage your dotfiles across multiple machines
 brew "chezmoi"
 # Polyglot runtime manager (node, python, go, etc.)
 brew "mise"
-
-# === Language Tools ===
-# Fast linters runner for Go
-brew "golangci-lint"
 
 # === Development Apps ===
 # Opensource IDE for exploring and testing APIs
@@ -80,60 +80,54 @@ cask "claude-code"
 cask "font-hack-nerd-font"
 # GPU-accelerated terminal emulator
 cask "kitty"
-# Reverse proxy, secure introspectable tunnels to localhost
-cask "ngrok"
 # Control your tools with a few keystrokes
 cask "raycast"
 # Native GUI tool for relational databases
 cask "tableplus"
 # Open-source code editor
 cask "visual-studio-code"
+# Android SDK command-line tools
+cask "android-commandlinetools"
+# Android platform tools (adb, fastboot)
+cask "android-platform-tools"
 
 # === Utilities ===
 # Application uninstaller
 cask "appcleaner"
+# Password manager
+cask "bitwarden"
 # Utility to hide menu bar items
 cask "hiddenbar"
 # Smooths scrolling and set mouse scroll directions independently
 cask "mos"
+# VPN client
+cask "mullvad-vpn"
+# Silences notifications while screen sharing
+cask "muzzle"
+# Stops Apple Music from launching
+cask "notunes"
+# Screenshot and annotation tool
+cask "shottr"
+# Mesh VPN
+cask "tailscale-app"
 
-# === VSCode Extensions ===
-vscode "rust-lang.rust-analyzer"
-vscode "tamasfe.even-better-toml"
-vscode "bradlc.vscode-tailwindcss"
-vscode "cardinal90.multi-cursor-case-preserve"
-vscode "chakrounanas.turbo-console-log"
-vscode "ckolkman.vscode-postgres"
-vscode "dbaeumer.vscode-eslint"
-vscode "dzhavat.bracket-pair-toggler"
-vscode "eamodio.gitlens"
-vscode "editorconfig.editorconfig"
-vscode "esbenp.prettier-vscode"
-vscode "formulahendry.auto-rename-tag"
-vscode "github.copilot"
-vscode "github.copilot-chat"
-vscode "golang.go"
-vscode "jakob101.relativepath"
-vscode "meganrogge.template-string-converter"
-vscode "ms-vsliveshare.vsliveshare"
-vscode "nrwl.angular-console"
-vscode "oderwat.indent-rainbow"
-vscode "pkief.material-icon-theme"
-vscode "prisma.prisma"
-vscode "tyriar.sort-lines"
-vscode "vitest.explorer"
-vscode "wix.vscode-import-cost"
-vscode "wmaurer.change-case"
-vscode "yoavbls.pretty-ts-errors"
+# === Browsers, Media & Communication ===
+cask "discord"
+cask "microsoft-teams"
+cask "spotify"
+cask "whatsapp"
+cask "zen"
+
+# === App Store (requires being signed in) ===
+# Recipe manager
+mas "Mela", id: 1568924476
 
 # ============================================================================
 # WORK-ONLY PACKAGES
 # ============================================================================
 {{ if eq .machine_type "work" }}
-# AWS ECR credential helper
-brew "docker-credential-helper-ecr"
-# Official Amazon AWS command-line interface
-brew "awscli"
+# Password manager
+cask "1password"
 # Set of tools to manage resources and applications hosted on Google Cloud
 cask "gcloud-cli"
 # Team communication and collaboration software
@@ -150,4 +144,7 @@ cask "malwarebytes"
 cask "nordvpn"
 # Emulators
 cask "desmume"
+# Games
+cask "battle-net"
+cask "curseforge"
 {{ end }}

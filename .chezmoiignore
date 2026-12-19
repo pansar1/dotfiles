@@ -1,7 +1,7 @@
 README.md
 LICENSE
 *.md
-Brewfile.tmpl
+Brewfile
 Brewfile.lock.json
 topics/
 scripts/

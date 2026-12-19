@@ -1,8 +1,10 @@
 #!/bin/bash
+# chezmoi reruns this script when its rendered content changes
+# Brewfile: {{ include "Brewfile.tmpl" | sha256sum }}
+# mise: {{ include "dot_config/mise/config.toml" | sha256sum }}
 set -e
 
 BREWFILE_TMPL="{{ .chezmoi.sourceDir }}/Brewfile.tmpl"
-BREWFILE_OUT="/tmp/Brewfile.generated"
 CHEZMOI="{{ .chezmoi.executable }}"
 
 # Detect Homebrew path (platform-specific)
@@ -27,11 +29,9 @@ eval "$($BREW_PATH shellenv)"
 
 if [[ -f "$BREWFILE_TMPL" ]]; then
     echo "Processing Brewfile template (machine_type={{ .machine_type }})..."
-    "$CHEZMOI" execute-template < "$BREWFILE_TMPL" > "$BREWFILE_OUT"
-    echo "Installing packages from Brewfile..."
+    echo "Installing missing packages from Brewfile..."
     # Don't fail if some packages are unavailable on this platform
-    brew bundle --file="$BREWFILE_OUT" || echo "⚠️  Some packages failed to install (expected on Linux)"
-    rm -f "$BREWFILE_OUT"
+    "$CHEZMOI" execute-template < "$BREWFILE_TMPL" | brew bundle install --no-upgrade --file=- || echo "⚠️  Some packages failed to install (expected on Linux)"
     echo "✓ Brewfile processed"
 fi
 

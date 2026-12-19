@@ -10,6 +10,8 @@ idiomatic_version_file_enable_tools = ["node"]
 [tools]
 # Node.js - use LTS as global default
 node = "24.22.1"
+# pnpm default; projects override it with mise.toml or packageManager
+pnpm = "12"
 # Python 3.12 (current stable)
 python = "3.12"
 # Go latest version
