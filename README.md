@@ -26,8 +26,27 @@ This single command will:
 5. Install mise and all runtimes (Node.js, Python, Go)
 6. Set up ZSH and antidote plugins
 7. Apply all dotfiles to your home directory
+8. Set macOS preferences (Dock, Finder, keyboard, trackpad, firewall)
 
 Done in 5-10 minutes! 🚀
+
+### New Mac Checklist
+
+These steps need a click or a sign-in, so the scripts can't do them.
+
+Before the bootstrap:
+- [ ] Turn on FileVault and Touch ID in the setup assistant, and pick the Swedish Pro keyboard
+- [ ] Sign in to the App Store (needed for Mela)
+
+After it:
+- [ ] Log out and in, so the keyboard and trackpad settings take effect
+- [ ] Sign in to Bitwarden, Tailscale, Mullvad and Claude
+- [ ] Create an SSH key (see [Security Defaults](#security-defaults)), run `gh auth login`, then `gh ssh-key add ~/.ssh/id_ed25519.pub`
+- [ ] VS Code: sign in and turn on Settings Sync
+- [ ] LuLu: open it and allow its extension under System Settings > General > Login Items & Extensions
+- [ ] Raycast: set the hotkey to Cmd-Space
+- [ ] Allow Accessibility for Raycast and Mos, and Screen Recording for Shottr
+- [ ] Install the Ecosia browser from ecosia.org (not in Homebrew)
 
 ### Daily Usage
 
@@ -111,6 +130,17 @@ A pre-commit hook in `.githooks/` runs [gitleaks](https://github.com/gitleaks/gi
 
 ```bash
 git config core.hooksPath .githooks
+```
+
+## macOS Preferences
+
+`run_onchange_after_configure-macos.sh.tmpl` sets them. It runs again when the file changes, so add a setting there to keep it on every Mac. To find the key behind a setting:
+
+```bash
+# Save all settings, change one in System Settings, then compare
+defaults read > before.txt
+defaults read > after.txt
+diff before.txt after.txt
 ```
 
 ## Security Defaults

@@ -72,6 +72,11 @@ jobs:
           changes=$(chezmoi status)
           echo "$changes"
           test -z "$changes"
+      - name: macOS preferences are set
+        run: |
+          test "$(defaults read com.apple.dock orientation)" = left
+          test "$(defaults read NSGlobalDomain KeyRepeat)" = 2
+          defaults read com.apple.symbolichotkeys AppleSymbolicHotKeys | grep -A1 ' 64 = ' | grep 'enabled = 0'
       - name: A new shell starts cleanly
         run: |
           # First start downloads the zsh plugins
