@@ -28,12 +28,6 @@ docs/
 .claude/stats-cache.json
 .claude/plugins/
 
-# Exclude project-level claude.md files (use .config/ai/instructions/ instead)
-claude.md
-
-# Machine-specific AI configs (use templates instead)
-.config/ai/mcp/servers.local.json
-
 MIGRATION_VERIFICATION.md
 setup_*.zsh
 package-lock.json

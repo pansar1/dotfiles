@@ -43,7 +43,7 @@ alias gpu='git push'
 # pnpm
 # ------------------------------
 
-# Not pnx: pnpm ships a command with that name. Not pi: that's the coding agent.
+# Not pnx: pnpm ships a command with that name.
 alias px='pnpm nx'
 alias psa='pnpm start:app'
 alias pin='pnpm install'

@@ -68,7 +68,7 @@ The scripts handle the rest; these steps need a click, a password or a sign-in.
 
 Like Terraform: the repo is the desired state, and every difference is a decision.
 
-1. `dotplan` lists what differs: files, packages, apps, macOS preferences, Raycast extensions and startup items. It changes nothing.
+1. `dotplan` lists what differs: files, packages, apps, macOS preferences, Raycast extensions, AI setup and startup items. It changes nothing.
 2. For each item, either add it to the repo or remove it from the Mac.
 3. `chezmoi apply` brings the Mac in line with the repo. It installs what's missing but never uninstalls.
 
@@ -105,10 +105,9 @@ git push
 │   ├── starship.toml           # Prompt configuration
 │   ├── kitty/                  # Terminal
 │   ├── atuin/config.toml       # Shell history, with filters for credentials
-│   ├── ai/                     # Shared AI instructions, agents, skills, MCP servers
 │   └── bat/config              # Better cat config
-├── dot_agents/skills/          # Third-party agent skills
-├── dot_pi/                     # Pi coding agent config
+├── dot_agents/                 # AI instructions (AGENTS.md) and skills, shared by all tools
+├── dot_claude/                 # Claude permissions, plus links to dot_agents
 ├── topics/                     # Topic-based configs (sourced by zshrc)
 │   ├── zsh/                    # ZSH plugins, aliases, functions
 │   └── tools/                  # Tool-specific configs (zoxide)
@@ -166,6 +165,19 @@ defaults read > before.txt
 defaults read > after.txt
 diff before.txt after.txt
 ```
+
+## AI Assistants
+
+`dot_agents` is the only place to edit. Copilot reads `~/.agents/skills` itself, and Claude Code follows links from `~/.claude`.
+
+- **Change the instructions**: edit `dot_agents/AGENTS.md`, then `chezmoi apply`.
+- **Add a skill**: put it in `dot_agents/skills/<name>/SKILL.md`, then link it for Claude:
+  ```bash
+  echo "../../.agents/skills/<name>" > dot_claude/skills/symlink_<name>
+  ```
+- **Remove a skill**: delete both, run `chezmoi apply`, then delete what `dotplan` lists as extra. chezmoi doesn't delete files on its own.
+
+`dotplan` also lists subagents, MCP servers and plugins that were added outside this repo. Every skill and plugin is listed to the assistant in each session, so keep the ones you use.
 
 ## Security Defaults
 
