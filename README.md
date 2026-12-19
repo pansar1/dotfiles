@@ -44,7 +44,7 @@ After it:
 - [ ] Create an SSH key (see [Security Defaults](#security-defaults)), run `gh auth login`, then `gh ssh-key add ~/.ssh/id_ed25519.pub`
 - [ ] VS Code: sign in and turn on Settings Sync
 - [ ] LuLu: open it and allow its extension under System Settings > General > Login Items & Extensions
-- [ ] Raycast: set the hotkey to Cmd-Space
+- [ ] Raycast: import the settings export from Bitwarden, or set the hotkey to Cmd-Space and install the extensions `dotplan` lists
 - [ ] Allow Accessibility for Raycast and Mos, and Screen Recording for Shottr
 - [ ] Install the Ecosia browser from ecosia.org (not in Homebrew)
 
@@ -52,7 +52,7 @@ After it:
 
 Like Terraform: the repo is the desired state, and every difference is a decision.
 
-1. `dotplan` lists what differs: files, packages, apps, macOS preferences and startup items. It changes nothing.
+1. `dotplan` lists what differs: files, packages, apps, macOS preferences, Raycast extensions and startup items. It changes nothing.
 2. For each item, either add it to the repo or remove it from the Mac.
 3. `chezmoi apply` brings the Mac in line with the repo. It installs what's missing but never uninstalls.
 
