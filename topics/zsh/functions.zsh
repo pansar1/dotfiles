@@ -239,12 +239,12 @@ search() {
     return 1
   fi
 
-  local path="${2:-.}"
+  local search_path="${2:-.}"
 
   if command -v rg >/dev/null 2>&1; then
-    rg -i "$1" "$path"
+    rg -i "$1" "$search_path"
   else
-    grep -ri "$1" "$path"
+    grep -ri "$1" "$search_path"
   fi
 }
 

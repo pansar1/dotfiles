@@ -1,6 +1,6 @@
 [alias]
 
-	m = commit -m \"$1\"
+	m = commit -m
 	
 	# View abbreviated SHA, description, and history graph of the latest 20 commits.
 	l = log --pretty=oneline -n 20 --graph --abbrev-commit
@@ -31,9 +31,10 @@
 	# Amend the currently staged files to the latest commit.
 	amend = commit --amend --reuse-message=HEAD
 
-	# Remove branches that have already been merged with main.
+	# Remove branches already merged with the default branch. Never touches the
+	# default branch itself or branches checked out in a worktree.
 	# a.k.a. ‘delete merged’
-	dm = "!git branch --merged | grep -v '\\*' | xargs -n 1 git branch -d"
+	dm = "!f() { base=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's@^origin/@@'); base=${base:-main}; git for-each-ref --merged \"$base\" --format='%(if)%(worktreepath)%(then)%(else)%(refname:short)%(end)' refs/heads | sed '/^$/d' | grep -vxE \"main|master|$base\" | while read -r b; do git branch -d \"$b\"; done; }; f"
 
 	# List contributors with number of commits.
 	contributors = shortlog --summary --numbered

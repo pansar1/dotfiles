@@ -3,15 +3,8 @@
 # Magical shell history with full-text search and sync
 # ============================================================================
 
-# Atuin is initialized in zshrc with: eval "$(atuin init zsh)"
+# Atuin is initialized in zshrc with: eval "$(atuin init zsh --disable-up-arrow)"
 # This file contains additional configuration and aliases
-
-# ------------------------------
-# Environment Variables
-# ------------------------------
-
-# Disable automatic shell history syncing (sync manually if you want)
-export ATUIN_NOBIND="false"
 
 # ------------------------------
 # Keybindings
@@ -80,20 +73,6 @@ atuin-failed() {
 # Show successful commands
 atuin-success() {
   atuin search --exit 0
-}
-
-# Clear atuin cache (use carefully!)
-atuin-clear-cache() {
-  echo "⚠️  This will clear atuin's local cache!"
-  echo -n "Are you sure? (yes/no): "
-  read answer
-  if [[ "$answer" == "yes" ]]; then
-    rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/atuin"
-    echo "✓ Atuin cache cleared"
-    echo "Note: Your history is still on the server if you use sync"
-  else
-    echo "Cancelled"
-  fi
 }
 
 # ------------------------------

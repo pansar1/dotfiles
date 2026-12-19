@@ -163,8 +163,8 @@ alias dpsa='docker ps -a'
 # ------------------------------
 
 # Edit this file
-alias aliases='${EDITOR:-code} ~/.dotfiles/topics/zsh/aliases.zsh'
+alias aliases='code ~/.dotfiles/topics/zsh/aliases.zsh'
 
 # Quick edits
-alias zshrc='${EDITOR:-code} ~/.dotfiles/topics/zsh/zshrc'
-alias hosts='sudo ${EDITOR:-nano} /etc/hosts'
+alias zshrc='code ~/.dotfiles/dot_zshrc.tmpl'
+alias hosts='sudo ${=EDITOR:-nano} /etc/hosts'

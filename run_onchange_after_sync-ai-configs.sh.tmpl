@@ -1,6 +1,14 @@
 #!/bin/bash
 # Sync shared AI configs to tool-specific locations
-# This script runs automatically when AI config files change (chezmoi's run_onchange)
+# chezmoi reruns this script when its rendered content changes; the hashes below
+# make that happen whenever a synced file changes.
+{{- range $pattern := list "dot_config/ai/**/*" "dot_agents/skills/*/SKILL.md" }}
+{{-   range glob (joinPath $.chezmoi.sourceDir $pattern) }}
+{{-     if not (stat .).isDir }}
+# {{ . | trimPrefix $.chezmoi.sourceDir }}: {{ include . | sha256sum }}
+{{-     end }}
+{{-   end }}
+{{- end }}
 
 set -e
 
@@ -35,7 +43,7 @@ if [ "$JQ_AVAILABLE" = true ] && [ -f "$MCP_SERVERS" ]; then
         cp "$HOME/.claude.json" "$HOME/.claude.json.backup"
 
         # Merge mcpServers from shared config into ~/.claude.json
-        jq --slurpfile mcp "$MCP_SERVERS" '.mcpServers = $mcp[0].mcpServers' "$HOME/.claude.json" > "$HOME/.claude.json.tmp"
+        jq --slurpfile mcp "$MCP_SERVERS" '.mcpServers = (.mcpServers // {}) + $mcp[0].mcpServers' "$HOME/.claude.json" > "$HOME/.claude.json.tmp"
         mv "$HOME/.claude.json.tmp" "$HOME/.claude.json"
         echo "   ✓ MCP servers synced to ~/.claude.json"
     else
@@ -89,6 +97,18 @@ if [ -d "$SKILLS_DIR" ]; then
         fi
     done
 fi
+
+# Link skills installed under ~/.agents/skills, leaving existing entries alone
+for skill in "$HOME/.agents/skills"/*/; do
+    [ -f "$skill/SKILL.md" ] || continue
+    skill_name=$(basename "$skill")
+    skill_link="$HOME/.claude/skills/$skill_name"
+    mkdir -p "$HOME/.claude/skills"
+    if [ ! -e "$skill_link" ] && [ ! -L "$skill_link" ]; then
+        ln -s "../../.agents/skills/$skill_name" "$skill_link"
+        echo "   ✓ Linked skill: $skill_name"
+    fi
+done
 
 # 6. Sync Skills to Cursor (if installed)
 CURSOR_SKILLS_DIR="$HOME/.cursor/skills"
