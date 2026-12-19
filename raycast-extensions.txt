@@ -1,0 +1,12 @@
+# Raycast extensions, as author/name from the store URL (raycast.com/author/name).
+# Raycast can't install these from a script; dotplan lists what is missing or extra.
+ThatNerd/timers
+destiner/iconify
+dziad/appcleaner
+ike-gg/clean-keyboard
+moored/git-repos
+nhojb/brew
+priithaamer/docker
+rolandleth/kill-process
+thomas/color-picker
+tonka3000/speedtest

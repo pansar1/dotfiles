@@ -38,3 +38,6 @@ MIGRATION_VERIFICATION.md
 setup_*.zsh
 package-lock.json
 *.sh.old
+
+# Read by scripts/plan
+raycast-extensions.txt

@@ -72,6 +72,15 @@ preferences() {
         "$repo/run_onchange_after_configure-macos.sh.tmpl")
 }
 
+raycast_extensions() {
+    local wanted=$work/raycast-wanted installed=$work/raycast-installed
+    grep -v '^#' "$repo/raycast-extensions.txt" | sort > "$wanted"
+    find "$HOME/.config/raycast/extensions" -mindepth 2 -maxdepth 2 -name package.json \
+        -exec jq -r 'select(.commands) | "\(.owner // .author)/\(.name)"' {} + 2>/dev/null | sort > "$installed"
+    comm -23 "$wanted" "$installed" | sed 's|^|+ https://raycast.com/|'
+    comm -13 "$wanted" "$installed" | sed 's/^/- /'
+}
+
 startup_items() {
     find "$HOME/Library/LaunchAgents" /Library/LaunchAgents /Library/LaunchDaemons -name '*.plist' 2>/dev/null |
         grep -vE '/(sh\.brew\.colima|net\.mullvad\.daemon)\.plist$' | sed 's/^/- /'
@@ -85,5 +94,6 @@ runtimes | section "mise tools (mise/config.toml)"
 if [[ "$(uname)" == Darwin ]]; then
     apps | section "Apps"
     preferences | section "macOS preferences (configure-macos.sh)"
+    raycast_extensions | section "Raycast extensions (raycast-extensions.txt)"
     startup_items | section "Startup items"
 fi
