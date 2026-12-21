@@ -1,0 +1,408 @@
+#!/bin/bash
+# Compares this Mac with the dotfiles and fixes differences, like terraform plan and apply.
+#   dot plan          list what differs, change nothing
+#   dot apply         list, ask, fix, then check again
+#   dot apply --yes   the same without asking; skips files edited on this Mac
+#
+# "+" is in code but not on this Mac, "~" differs, "-" is on this Mac but not in code.
+# Apply never removes anything: "-" items, and items only you can fix, are yours to decide.
+# Exits with 1 when something failed. Differences alone are not a failure.
+set -uo pipefail
+
+usage() {
+    sed -n '2,5s/^# *//p' "$0"
+    exit 2
+}
+
+command=${1:-plan}
+assume_yes=false
+case "$command" in
+    plan) [[ $# -le 1 ]] || usage ;;
+    apply)
+        case "${2:-}" in
+            "") ;;
+            --yes) assume_yes=true ;;
+            *) usage ;;
+        esac
+        ;;
+    *) usage ;;
+esac
+
+repo=$(cd "$(dirname "$0")/.." && pwd)
+macos_script=$repo/run_onchange_after_configure-macos.sh.tmpl
+work=$(mktemp -d)
+trap '/bin/rm -rf "$work"' EXIT
+export HOMEBREW_NO_AUTO_UPDATE=1
+
+red='' green='' yellow='' bold='' reset=''
+if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
+    red=$'\e[31m' green=$'\e[32m' yellow=$'\e[33m' bold=$'\e[1m' reset=$'\e[0m'
+fi
+
+# Apps deliberately left out of the Brewfile
+known_apps=(
+    "Ecosia Browser.app" # not in Homebrew
+    # Installed by casks that run their own installer
+    "Battle.net.app" "Microsoft Teams.app" "Mullvad VPN.app" "Tailscale.app"
+    "Safari.app" "iMovie.app" "Keynote.app" "Numbers.app" "Pages.app" # from Apple
+)
+
+# === Checks ===
+# Each check prints one line per item: state, kind, argument and label, separated by tabs.
+# The kind says how apply fixes the item; "you" means it can't.
+
+ok() { printf 'ok\t-\t-\t-\n'; }
+differs() { printf '%s\t%s\t%s\t%s\n' "$@"; }
+broken() { printf '!\t-\t-\t%s\n' "$1"; }
+# Turns lines into items for you to decide on
+extras() { while read -r line; do differs - you - "$line"; done; }
+
+files() {
+    local status line code path
+    if ! status=$(chezmoi status 2> "$work/error"); then
+        broken "chezmoi status: $(tail -1 "$work/error")"
+        return
+    fi
+    # First column: changed on this Mac since the last apply. Second: what apply does.
+    while IFS= read -r line; do
+        [[ -n "$line" ]] || continue
+        code=${line:0:2} path=${line:3}
+        case "$code" in
+            ?R) differs "~" script "$path" "run $path" ;;
+            [AM]M) differs "~" edited "$path" "$path (edited on this Mac, apply asks first)" ;;
+            ?A) differs + file "$path" "$path" ;;
+            *) differs "~" file "$path" "$path" ;;
+        esac
+    done <<< "$status"
+    # Everything managed that isn't listed above
+    chezmoi managed | grep -vxFf <(cut -c4- <<< "$status" | grep .) | while read -r _; do ok; done
+}
+
+packages() {
+    local output missing total line type name rc=0
+    output=$(brew bundle check --verbose --no-upgrade --file="$work/Brewfile" 2>&1) || rc=$?
+    missing=$(sed -n 's/^→ //p' <<< "$output")
+    if [[ $rc -ne 0 && -z "$missing" ]]; then
+        broken "brew bundle check: $(grep -m1 . <<< "$output")"
+        return
+    fi
+    while read -r type name line; do
+        # App names can contain spaces
+        name="$name $line" name=${name%% needs to be *}
+        case "$type" in
+            Formula) differs + package "brew \"$name\"" "$name" ;;
+            Cask) differs + package "cask \"$name\"" "$name (app)" ;;
+            App) differs + package "mas \"$name\"" "$name (App Store)" ;;
+            Tap) differs + package "tap \"$name\"" "$name (tap)" ;;
+            ?*) differs + you - "$type $name $line" ;;
+        esac
+    done <<< "$missing"
+    total=$(brew bundle list --all --file="$work/Brewfile" 2>/dev/null | grep -c .)
+    for ((total -= $(grep -c . <<< "$missing"); total > 0; total--)); do ok; done
+    # Lists extras only; removing them needs --force
+    brew bundle cleanup --file="$work/Brewfile" 2>/dev/null |
+        grep -vE '^(Run|Would) |iMovie|Keynote|Numbers|Pages|^$' | extras
+}
+
+apps() {
+    local cask_apps app name
+    # shellcheck disable=SC2046
+    cask_apps=$(brew info --cask --json=v2 $(brew list --cask) 2>/dev/null |
+        jq -r '.casks[].artifacts[] | .app? // empty | .[] | strings')
+    for app in /Applications/*.app; do
+        name=$(basename "$app")
+        if grep -qxF "$name" <<< "$cask_apps" ||
+            printf '%s\n' "${known_apps[@]}" | grep -qxF "$name" ||
+            grep -q '^mas "'"${name%.app}"'"' "$work/Brewfile"; then
+            ok
+        else
+            differs - you - "$name"
+        fi
+    done
+}
+
+runtimes() {
+    local tools tool version installed
+    if ! tools=$(cd "$HOME" && mise ls --current --json 2> "$work/error"); then
+        broken "mise ls: $(tail -1 "$work/error")"
+        return
+    fi
+    while IFS=$'\t' read -r tool version installed; do
+        if [[ "$installed" == true ]]; then
+            ok
+        else
+            differs + runtime "$tool@$version" "$tool $version"
+        fi
+    done < <(jq -r 'to_entries[] | .key as $tool | .value[] | [$tool, .version, .installed] | @tsv' <<< "$tools")
+}
+
+preferences() {
+    local host domain key type value want have
+    while read -r host domain key type value; do
+        want=$value
+        [[ "$type" == -bool ]] && { [[ "$value" == true ]] && want=1 || want=0; }
+        if [[ "$host" == host ]]; then
+            have=$(defaults -currentHost read "$domain" "$key" 2>/dev/null)
+        else
+            have=$(defaults read "$domain" "$key" 2>/dev/null)
+        fi
+        if [[ "$have" == "$want" ]]; then
+            ok
+        else
+            # Dictionaries and lists print on several lines
+            differs "~" preference "$host $domain $key $type $value" \
+                "$domain $key: $(tr '\n\t' '  ' <<< "${have:-not set}")→ $want"
+        fi
+    done < <(sed -nE \
+        -e 's/^defaults write ([^ ]+) ([^ ]+) (-[a-z]+) "([^"]+)"$/user \1 \2 \3 \4/p' \
+        -e 's/^defaults write ([^ ]+) ([^ ]+) (-[a-z]+) ([^ ]+)$/user \1 \2 \3 \4/p' \
+        -e 's/^defaults -currentHost write ([^ ]+) ([^ ]+) (-[a-z]+) ([^ ]+)$/host \1 \2 \3 \4/p' \
+        "$macos_script")
+
+    local id rest
+    while read -r id rest; do
+        have=$(defaults export com.apple.symbolichotkeys - |
+            plutil -extract "AppleSymbolicHotKeys.$id.enabled" raw - 2>/dev/null)
+        if [[ "$have" == false ]]; then
+            ok
+        else
+            differs "~" shortcut "$id $rest" "keyboard shortcut $id: on → off"
+        fi
+    done < <(sed -nE 's/^disable_shortcut ([0-9].*)/\1/p' "$macos_script")
+}
+
+raycast_extensions() {
+    local wanted=$work/raycast-wanted installed=$work/raycast-installed name
+    grep -v '^#' "$repo/raycast-extensions.txt" | sort > "$wanted"
+    find "$HOME/.config/raycast/extensions" -mindepth 2 -maxdepth 2 -name package.json \
+        -exec jq -r 'select(.commands) | "\(.owner // .author)/\(.name)"' {} + 2>/dev/null | sort > "$installed"
+    comm -12 "$wanted" "$installed" | while read -r _; do ok; done
+    comm -23 "$wanted" "$installed" | while read -r name; do
+        differs + you - "https://raycast.com/$name (install it in Raycast)"
+    done
+    comm -13 "$wanted" "$installed" | extras
+}
+
+ai() {
+    local path name claude=$HOME/.claude shared=$HOME/.agents/skills
+    for path in "$shared"/*/; do
+        [[ -d "$path" ]] || continue
+        name=$(basename "$path")
+        if [[ ! -d "$repo/dot_agents/skills/$name" ]]; then
+            differs - you - "skill $name (~/.agents/skills)"
+        elif [[ -e "$claude/skills/$name" ]]; then
+            ok
+        fi
+        [[ -e "$claude/skills/$name" ]] || differs + you - "skill $name: Claude has no link to it"
+    done
+    while read -r path; do
+        name=$(basename "$path")
+        # Claude Code downloads claude.ai skills here
+        [[ "$name" == synced ]] && continue
+        if [[ ! -e "$path" ]]; then
+            differs "~" you - "skill $name: broken link in ~/.claude/skills"
+        elif [[ ! -d "$shared/$name" ]]; then
+            differs - you - "skill $name (~/.claude/skills)"
+        fi
+    done < <(find "$claude/skills" -mindepth 1 -maxdepth 1 -not -name '.*' 2>/dev/null)
+    {
+        find "$claude/agents" -name '*.md' 2>/dev/null | sed -E 's|.*/(.*)\.md|agent \1 (~/.claude/agents)|'
+        jq -r '.mcpServers // {} | keys[] | "MCP server \(.) (~/.claude.json)"' "$HOME/.claude.json" 2>/dev/null
+        # Loaded in every project below the home folder
+        jq -r '.mcpServers // {} | keys[] | "MCP server \(.) (~/.mcp.json)"' "$HOME/.mcp.json" 2>/dev/null
+        jq -r '.servers // {} | keys[] | "MCP server \(.) (VS Code)"' "$HOME/Library/Application Support/Code/User/mcp.json" 2>/dev/null
+        jq -r '.enabledPlugins // {} | to_entries[] | select(.value) | "plugin \(.key)"' "$claude/settings.json" 2>/dev/null
+    } | extras
+}
+
+startup_items() {
+    local path
+    while read -r path; do
+        case "$path" in
+            */sh.brew.colima.plist | */net.mullvad.daemon.plist) ok ;;
+            *) differs - you - "$path" ;;
+        esac
+    done < <(find "$HOME/Library/LaunchAgents" /Library/LaunchAgents /Library/LaunchDaemons -name '*.plist' 2>/dev/null)
+}
+
+# Runs one check, adds its items to $items and shows them
+section() {
+    local title=$1 result=$work/section count color state label
+    "$2" > "$result"
+    cat "$result" >> "$items"
+    count=$(grep -c '^ok' "$result")
+    if [[ $(grep -vc '^ok' "$result") -eq 0 ]]; then
+        printf '%s✓%s %s (%s ok)\n' "$green" "$reset" "$title" "$count"
+        return
+    fi
+    printf '\n%s%s%s (%s ok)\n' "$bold" "$title" "$reset" "$count"
+    while IFS=$'\t' read -r state _ _ label; do
+        case "$state" in
+            ok) continue ;;
+            +) color=$green ;;
+            "~") color=$yellow ;;
+            *) color=$red ;;
+        esac
+        printf '  %s%s%s %s\n' "$color" "$state" "$reset" "$label"
+    done < "$result"
+}
+
+check() {
+    items=$1
+    : > "$items"
+    section "Dotfiles (chezmoi diff)" files
+    section "Homebrew packages (Brewfile.tmpl)" packages
+    section "mise tools (mise/config.toml)" runtimes
+    if [[ "$(uname)" == Darwin ]]; then
+        section "Apps" apps
+        section "macOS preferences (configure-macos.sh)" preferences
+        section "Raycast extensions (raycast-extensions.txt)" raycast_extensions
+        section "AI skills, agents, MCP servers and plugins" ai
+        section "Startup items" startup_items
+    fi
+}
+
+# Counts the items whose state and kind match a pattern
+count() { awk -F '\t' -v pattern="$1" '($1 " " $2) ~ pattern { n++ } END { print n + 0 }' "$items"; }
+
+# === Apply ===
+
+# Fixes one item
+fix() {
+    local kind=$1 argument=$2 host domain key type value
+    case "$kind" in
+        file | edited) chezmoi apply --force --parent-dirs --recursive=false --exclude=scripts "$HOME/$argument" ;;
+        script) chezmoi apply --force --include=scripts "$HOME/$argument" ;;
+        package)
+            grep -F "$argument" "$work/Brewfile" > "$work/Brewfile.one"
+            # Old package lists point to downloads that are gone
+            env -u HOMEBREW_NO_AUTO_UPDATE brew bundle install --no-upgrade --file="$work/Brewfile.one"
+            ;;
+        runtime) (cd "$HOME" && mise install "$argument") ;;
+        preference)
+            read -r host domain key type value <<< "$argument"
+            if [[ "$host" == host ]]; then
+                defaults -currentHost write "$domain" "$key" "$type" "$value"
+            else
+                defaults write "$domain" "$key" "$type" "$value"
+            fi
+            ;;
+        shortcut)
+            eval "$(sed -n '/^disable_shortcut() {/,/^}/p' "$macos_script")"
+            # shellcheck disable=SC2086
+            disable_shortcut $argument
+            ;;
+    esac
+}
+
+# Fixes all items of the given kinds and notes the result of each
+fix_all() {
+    local kinds=$1 state kind argument label answer
+    while IFS=$'\t' read -r state kind argument label <&3; do
+        [[ " $kinds " == *" $kind "* ]] || continue
+        if [[ "$kind" == edited ]]; then
+            answer=n
+            if [[ "$assume_yes" == false ]]; then
+                # The pipe keeps chezmoi from querying the terminal, whose reply could answer the question
+                chezmoi diff --no-pager "$HOME/$argument" < /dev/null | cat
+                read -r -p "  Overwrite your changes to $argument? [y/N] " answer
+            fi
+            if [[ "$answer" != [yY]* ]]; then
+                printf '  %sskipped%s  %s\n' "$yellow" "$reset" "$argument"
+                echo skipped >> "$work/results"
+                continue
+            fi
+            label=$argument
+        fi
+        [[ -t 1 ]] && printf '  ...      %s' "$label"
+        if fix "$kind" "$argument" > "$work/log" 2>&1 < /dev/null; then
+            [[ -t 1 ]] && printf '\r\e[K'
+            printf '  %sapplied%s  %s\n' "$green" "$reset" "$label"
+            printf 'changed\t%s\t%s\t%s\n' "$kind" "$argument" "$label" >> "$work/results"
+        else
+            [[ -t 1 ]] && printf '\r\e[K'
+            printf '  %sfailed%s   %s\n' "$red" "$reset" "$label"
+            tail -15 "$work/log" | sed 's/^/             /'
+            echo failed >> "$work/results"
+        fi
+    done 3< "$work/plan"
+}
+
+apply() {
+    local answer failed=0 changed=0 skipped state kind argument label
+    if [[ "$assume_yes" == false ]]; then
+        if [[ ! -t 0 ]]; then
+            echo "No terminal to ask in; use --yes to apply without asking." >&2
+            exit 2
+        fi
+        printf '\nApply these changes? Only "yes" continues: '
+        read -r answer
+        if [[ "$answer" != yes ]]; then
+            echo "Cancelled, nothing changed."
+            exit 0
+        fi
+    fi
+
+    printf '\n%sApplying%s\n' "$bold" "$reset"
+    : > "$work/results"
+    # mise reads its config from the dotfiles. Scripts go last, since they repeat
+    # some of the work above but hide which item failed.
+    fix_all "file edited"
+    fix_all "package"
+    fix_all "runtime"
+    fix_all "preference shortcut"
+    if grep -qE $'^changed\t(preference|shortcut)' "$work/results"; then
+        # Load the new settings; some apps need a restart to notice them
+        /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true
+        killall Dock Finder 2> /dev/null || true
+    fi
+    fix_all "script"
+
+    # A command can succeed without fixing anything, so trust a second look instead
+    printf '\nChecking again...\n'
+    chezmoi execute-template < "$repo/Brewfile.tmpl" > "$work/Brewfile"
+    check "$work/after" > /dev/null
+    while IFS=$'\t' read -r state kind argument label; do
+        [[ "$state" == changed ]] || continue
+        if cut -f2,3 "$items" | grep -qxF "$kind"$'\t'"$argument"; then
+            printf '  %sfailed%s   %s: ran without an error, but still differs\n' "$red" "$reset" "$label"
+            failed=$((failed + 1))
+        else
+            changed=$((changed + 1))
+        fi
+    done < "$work/results"
+    while IFS=$'\t' read -r state _ _ label; do
+        [[ "$state" == "!" ]] || continue
+        printf '  %sfailed%s   %s\n' "$red" "$reset" "$label"
+        failed=$((failed + 1))
+    done < "$items"
+    failed=$((failed + $(grep -c '^failed' "$work/results")))
+    skipped=$(grep -c '^skipped' "$work/results")
+
+    printf '\n%sApply:%s %s ok, %s changed, %s failed, %s skipped, %s for you to decide.\n' \
+        "$bold" "$reset" "$(($(count '^ok') - changed))" "$changed" "$failed" "$skipped" "$(count ' you$')"
+    [[ $failed -eq 0 ]]
+}
+
+if ! chezmoi execute-template < "$repo/Brewfile.tmpl" > "$work/Brewfile"; then
+    echo "Could not render Brewfile.tmpl" >&2
+    exit 1
+fi
+
+check "$work/plan"
+to_fix=$(count '^[+~] [^y]')
+broken=$(count '^!')
+printf '\n%sPlan:%s %s ok, %s to add, %s to change, %s for you to decide' \
+    "$bold" "$reset" "$(count '^ok')" "$(count '^[+] [^y]')" "$(count '^~ [^y]')" "$(count ' you$')"
+[[ $broken -eq 0 ]] || printf ', %s%s could not be checked%s' "$red" "$broken" "$reset"
+echo .
+
+if [[ "$command" == apply ]]; then
+    if [[ $to_fix -eq 0 ]]; then
+        echo "Nothing to apply."
+    else
+        apply
+        exit
+    fi
+fi
+[[ $broken -eq 0 ]]

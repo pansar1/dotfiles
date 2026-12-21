@@ -77,4 +77,6 @@ alias aliases='code $DOTFILES_DIR/topics/zsh/aliases.zsh'
 alias zshrc='code $DOTFILES_DIR/dot_zshrc.tmpl'
 
 # Show where this Mac differs from the dotfiles, like terraform plan
-alias dotplan="$HOME/.dotfiles/scripts/plan"
+alias dotplan="$HOME/.dotfiles/scripts/dot plan"
+# Fix what dotplan lists, after asking, and show what changed or failed
+alias dotapply="$HOME/.dotfiles/scripts/dot apply"

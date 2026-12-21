@@ -38,7 +38,7 @@ jobs:
             done
             shellcheck "$out"/*.sh
           done
-          shellcheck .githooks/pre-commit modify_private_dot_npmrc scripts/plan
+          shellcheck .githooks/pre-commit modify_private_dot_npmrc scripts/dot
 
   fresh-install:
     runs-on: macos-latest
@@ -77,6 +77,16 @@ jobs:
           test "$(defaults read com.apple.dock orientation)" = left
           test "$(defaults read NSGlobalDomain KeyRepeat)" = 2
           defaults read com.apple.symbolichotkeys AppleSymbolicHotKeys | grep -A1 ' 64 = ' | grep 'enabled = 0'
+      - name: dotapply repairs what changed
+        run: |
+          defaults write com.apple.dock orientation -string bottom
+          rm ~/.config/bat/config
+          brew uninstall bat
+          scripts/dot apply --yes | tee apply.txt
+          grep -E '^Apply: .* 3 changed, 0 failed, 0 skipped' apply.txt
+          test "$(defaults read com.apple.dock orientation)" = left
+          test -s ~/.config/bat/config
+          brew list bat
       - name: Claude and Copilot get the shared instructions and skills
         run: |
           test -s ~/.claude/CLAUDE.md

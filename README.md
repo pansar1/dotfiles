@@ -43,7 +43,7 @@ The scripts handle the rest; these steps need a click, a password or a sign-in.
 
 **After the bootstrap**
 - [ ] Log out and in, so the keyboard and trackpad settings take effect
-- [ ] Run `dotplan` and work through what it lists
+- [ ] Run `dotapply`, then work through what it leaves for you to decide
 
 **Accounts**
 - [ ] Bitwarden first, since the other logins are in it
@@ -69,8 +69,18 @@ The scripts handle the rest; these steps need a click, a password or a sign-in.
 Like Terraform: the repo is the desired state, and every difference is a decision.
 
 1. `dotplan` lists what differs: files, packages, apps, macOS preferences, Raycast extensions, AI setup and startup items. It changes nothing.
-2. For each item, either add it to the repo or remove it from the Mac.
-3. `chezmoi apply` brings the Mac in line with the repo. It installs what's missing but never uninstalls.
+2. `dotapply` shows the same plan, asks for a `yes`, fixes each item and checks again:
+
+   ```
+   Apply: 190 ok, 2 changed, 1 failed, 0 skipped, 1 for you to decide.
+   ```
+
+   - **changed**: fixed, and confirmed by the second check
+   - **failed**: the command failed, or the item still differs afterwards. The error is shown, and the next `dotapply` tries again
+   - **skipped**: a file edited on this Mac that you chose to keep
+   - **for you to decide**: extra on this Mac, or something a script can't install. Add it to the repo or remove it from the Mac
+
+`dotapply` installs what's missing but never uninstalls. Unlike `chezmoi apply`, it also restores packages and macOS preferences that changed after they were set. `dotapply --yes` doesn't ask, and skips files edited on this Mac.
 
 ### Daily Usage
 
